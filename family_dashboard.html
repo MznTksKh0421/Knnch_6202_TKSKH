@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>家族ダッシュボード</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F5F3EE;
+    --bg-deep: #ECE9E1;
+    --card: #FFFFFF;
+    --card-hover: #F6F3EC;
+    --line: rgba(22,35,58,0.12);
+    --grid-line: rgba(22,35,58,0.05);
+    --ink: #16233A;
+    --muted: #5C6B80;
+    --amber: #9A5A1F;
+    --amber-dim: rgba(154,90,31,0.12);
+    --danger: #A8452E;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    background-image:
+      linear-gradient(var(--grid-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+    background-size: 32px 32px;
+    color: var(--ink);
+    font-family: 'Zen Kaku Gothic New', sans-serif;
+    min-height: 100vh;
+  }
+
+  .wrap {
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 48px 24px 80px;
+  }
+
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 24px;
+    flex-wrap: wrap;
+    margin-bottom: 36px;
+  }
+
+  .eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.32em;
+    color: var(--amber);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  h1 {
+    font-size: clamp(24px, 4.5vw, 34px);
+    font-weight: 900;
+    margin: 0;
+    letter-spacing: 0.02em;
+  }
+
+  .clock {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: var(--muted);
+    text-align: right;
+    line-height: 1.6;
+  }
+  .clock b { color: var(--ink); font-size: 16px; font-weight: 500; }
+
+  .section { margin-bottom: 40px; }
+  .section-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  /* ---- calendar mockup ---- */
+  .calendar-card {
+    position: relative;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 20px;
+  }
+  .mockup-badge {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    padding: 3px 8px;
+    border-radius: 2px;
+    background: var(--amber-dim);
+    color: var(--amber);
+    text-transform: uppercase;
+  }
+  .mockup-inner {
+    border: 1px dashed var(--line);
+    border-radius: 4px;
+    background: var(--bg-deep);
+    padding: 18px;
+    max-height: 336px;
+    overflow-y: auto;
+  }
+  .mockup-inner::-webkit-scrollbar { width: 8px; }
+  .mockup-inner::-webkit-scrollbar-track { background: transparent; }
+  .mockup-inner::-webkit-scrollbar-thumb { background: var(--line); border-radius: 4px; }
+  .mockup-inner::-webkit-scrollbar-thumb:hover { background: rgba(154,90,31,0.4); }
+  .mockup-event + .mockup-event { border-top: 1px dashed var(--line); }
+  .mockup-event-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 7px 0;
+  }
+  .mockup-event-row.has-tasks { cursor: pointer; }
+  .mockup-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .mockup-event-day {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    width: 64px;
+    flex-shrink: 0;
+  }
+  .mockup-event-time {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    width: 96px;
+    flex-shrink: 0;
+  }
+  .mockup-event-title {
+    flex: 0 1 auto;
+    max-width: 260px;
+    min-width: 0;
+    font-size: 13.5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .mockup-event-place {
+    flex: 0 1 auto;
+    max-width: 140px;
+    min-width: 0;
+    font-size: 11.5px;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .mockup-event-meta {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .mockup-event-tasks-badge {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.03em;
+    color: var(--amber);
+    background: var(--amber-dim);
+    padding: 2px 7px;
+    border-radius: 10px;
+    flex-shrink: 0;
+  }
+  .mockup-event-toggle {
+    width: 12px;
+    flex-shrink: 0;
+    text-align: center;
+    font-size: 10px;
+    color: var(--muted);
+  }
+  .mockup-task-list {
+    display: none;
+    padding: 2px 0 12px 82px;
+  }
+  .mockup-task-list.open { display: block; }
+  .mockup-task-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 0;
+    font-size: 12.5px;
+    cursor: pointer;
+  }
+  .mockup-task-item input { accent-color: var(--amber); cursor: pointer; }
+  .mockup-task-item.done span { color: var(--muted); text-decoration: line-through; }
+  .mockup-note {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.7;
+    margin: 14px 0 0;
+  }
+
+  /* ---- month grid (2-month overview) ---- */
+  .month-grid-wrap {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 18px;
+  }
+  @media (max-width: 640px) { .month-grid-wrap { grid-template-columns: 1fr; } }
+  .month-card {
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 12px;
+  }
+  .month-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11.5px;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .month-weekdays, .month-days {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 3px;
+  }
+  .month-weekdays { margin-bottom: 4px; }
+  .month-weekdays span {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9.5px;
+    color: var(--muted);
+    text-align: center;
+  }
+  .month-day {
+    min-height: 44px;
+    border-radius: 3px;
+    padding: 3px 4px;
+    background: var(--bg-deep);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    overflow: hidden;
+  }
+  .month-day.empty { background: transparent; }
+  .month-day.today { box-shadow: inset 0 0 0 1.5px var(--amber); }
+  .month-day.has-events { cursor: default; }
+  .month-day-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+  }
+  .month-day.today .month-day-num { color: var(--amber); font-weight: 700; }
+  .month-event-chip {
+    font-size: 8.5px;
+    line-height: 1.4;
+    padding: 0 3px;
+    border-radius: 2px;
+    color: #fff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .month-event-chip.tentative {
+    background: transparent !important;
+    border: 1px dashed currentColor;
+  }
+  .month-event-more {
+    font-size: 8.5px;
+    color: var(--muted);
+  }
+
+  /* ---- tap-to-view day detail (tooltips don't work on touch devices) ---- */
+  .month-day-detail {
+    display: none;
+    margin-bottom: 18px;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    background: var(--bg-deep);
+    font-size: 12.5px;
+    line-height: 1.7;
+  }
+  .month-day-detail.open { display: block; }
+  .month-detail-row + .month-detail-row {
+    border-top: 1px dashed var(--line);
+    margin-top: 6px;
+    padding-top: 6px;
+  }
+  .month-detail-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9.5px;
+    color: var(--muted);
+    border: 1px dashed var(--muted);
+    border-radius: 8px;
+    padding: 0 6px;
+    margin-left: 6px;
+  }
+
+  /* ---- card subtitle (within calendar-card) ---- */
+  .card-subtitle {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  /* ---- unconfirmed task rows ---- */
+  .tentative-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 7px 0;
+    font-size: 13.5px;
+  }
+  .tentative-row + .tentative-row { border-top: 1px dashed var(--line); }
+  .tentative-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    border: 1.5px dashed currentColor;
+    background: transparent;
+    flex-shrink: 0;
+  }
+  .tentative-date {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    width: 64px;
+    flex-shrink: 0;
+  }
+  .tentative-title { flex: 0 1 auto; max-width: 260px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tentative-note {
+    font-size: 11.5px;
+    color: var(--muted);
+    flex: 1 1 auto;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .tentative-check {
+    margin-left: auto;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .tentative-check input { accent-color: var(--amber); cursor: pointer; }
+  .tentative-row.done .tentative-title,
+  .tentative-row.done .tentative-note {
+    color: var(--muted);
+    text-decoration: line-through;
+  }
+
+  /* ---- narrow screens (phones): wrap event rows onto two lines
+   *      instead of squeezing everything into one fixed-width row ---- */
+  @media (max-width: 560px) {
+    .mockup-event-row, .tentative-row {
+      flex-wrap: wrap;
+      row-gap: 4px;
+    }
+    .mockup-dot, .tentative-dot,
+    .mockup-event-day, .tentative-date,
+    .mockup-event-time,
+    .mockup-event-meta, .tentative-check {
+      order: 1;
+    }
+    .mockup-event-title, .tentative-title,
+    .mockup-event-place, .tentative-note {
+      order: 2;
+      flex: 1 1 100%;
+      max-width: 100%;
+      white-space: normal;
+      overflow: visible;
+      text-overflow: unset;
+    }
+    .mockup-event-place, .tentative-note { font-size: 12px; }
+    .mockup-task-list { padding-left: 22px; }
+  }
+
+  /* ---- milestone box ---- */
+  .milestone-box {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--amber);
+    border-radius: 4px;
+    padding: 20px;
+  }
+  .milestone-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .milestone-age {
+    font-size: 22px;
+    font-weight: 900;
+    letter-spacing: 0.01em;
+  }
+  .milestone-sub {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11.5px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+  .milestone-advice {
+    margin-top: 16px;
+    padding: 14px 16px;
+    background: var(--amber-dim);
+    border-radius: 4px;
+    font-size: 13.5px;
+    line-height: 1.8;
+  }
+  .milestone-advice-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    letter-spacing: 0.08em;
+    color: var(--amber);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .milestone-disclaimer {
+    margin-top: 10px;
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.7;
+  }
+
+  /* ---- link cards ---- */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+  }
+  @media (max-width: 900px) { .grid { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 640px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 420px) { .grid { grid-template-columns: 1fr; } }
+
+  .card {
+    display: block;
+    position: relative;
+    text-decoration: none;
+    color: inherit;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 16px 16px 14px;
+    transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+  }
+  .card:hover {
+    transform: translateY(-2px);
+    background: var(--card-hover);
+    border-color: rgba(154,90,31,0.4);
+  }
+
+  .card-icon {
+    width: 30px;
+    height: 30px;
+    border-radius: 4px;
+    background: var(--amber-dim);
+    color: var(--amber);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+
+  .card-title { font-size: 14px; font-weight: 700; margin-bottom: 4px; line-height: 1.4; }
+  .card-desc { font-size: 11.5px; color: var(--muted); line-height: 1.6; }
+
+  footer {
+    margin-top: 20px;
+    padding-top: 20px;
+    border-top: 1px solid var(--line);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.04em;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  footer a { color: var(--muted); }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <div class="eyebrow">FAMILY — SHARED HOME</div>
+        <h1>家族ダッシュボード</h1>
+      </div>
+      <div class="clock">
+        <div id="dateTag">-</div>
+        <b id="timeTag">--:--</b>
+      </div>
+    </header>
+
+    <div class="section">
+      <div class="section-title">家族共有カレンダー</div>
+      <div class="calendar-card">
+        <span class="mockup-badge">EVENTS.JS / TASKS.JS</span>
+        <div class="month-grid-wrap" id="monthGridWrap"></div>
+        <div class="month-day-detail" id="monthDayDetail"></div>
+
+        <div class="card-subtitle">確定した予定</div>
+        <div class="mockup-inner" id="calendarEvents"></div>
+
+        <div class="card-subtitle" style="margin-top:16px;">未確定タスク</div>
+        <div class="mockup-inner" id="unconfirmedTasks"></div>
+
+        <p class="mockup-note">※ 確定した予定は <b>events.js</b>、まだ決まっていないタスク・予定候補は <b>tasks.js</b> に書くと反映されます。カレンダー上では確定=塗りつぶし、未確定=点線の枠で区別されます。タスク付きの予定は行をクリックすると準備リストが開きます。チェック状態はこの端末に保存されます。</p>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">育児ステータス</div>
+      <div class="milestone-box">
+        <div class="milestone-head">
+          <div>
+            <div class="milestone-age" id="ageText">ー</div>
+            <div class="milestone-sub" id="birthdateText">ー</div>
+          </div>
+        </div>
+        <div class="milestone-advice">
+          <div class="milestone-advice-label" id="adviceLabel">ー</div>
+          <div id="adviceText">誕生日を設定すると、月齢に応じた一般的な目安をここに表示します。</div>
+        </div>
+        <p class="milestone-disclaimer">※ ここに表示される内容は一般的な目安（参考情報）です。発達や体調には個人差があるため、気になる点はかかりつけ医・お住まいの保健センターにご相談ください。</p>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">育児サポートリンク（日進市）</div>
+      <div id="careSections"></div>
+    </div>
+
+    <footer>
+      <span>&copy; 2026 Family Dashboard（叩き台）</span>
+      <a href="../dashboard.html">個人用ダッシュボードへ →</a>
+    </footer>
+  </div>
+
+<script src="events.js"></script>
+<script src="tasks.js"></script>
+<script>
+  /* =========================================================
+   * カスタマイズポイント
+   *  - CARE_LINKS       : サポートリンク一覧。行を増減・編集して自由に調整可能
+   *  - milestoneAdvice   : 月齢ごとの目安メッセージ。行を増減・編集して自由に調整可能
+   *  - カレンダー欄        : events.js に書いた予定を読み込んで表示します
+   * ========================================================= */
+
+  const BABY_BIRTHDATE = '2026-04-21';
+
+  const CARE_LINKS = [
+    { name: '保育園見学に関わるページ', url: 'https://www.city.nisshin.lg.jp/department/kenko/hoiku/6/2/2/hoiku/17205.html', desc: '保育園の見学に関する情報', category: '保育園' },
+    { name: '保育園に関わるページ', url: 'https://www.city.nisshin.lg.jp/department/kenko/hoiku/6/2/2/hoiku/index.html', desc: '日進市の保育園に関する情報', category: '保育園' },
+    { name: '風邪など体調不良時の対応', url: 'https://www.city.nisshin.lg.jp/kurashi/seane/shussan/kanren/6774.html', desc: '日進市 子育て関連情報ページ', category: '体調・病気' },
+  ];
+
+  const milestoneAdvice = [
+    { maxMonths: 1,  label: '生後0〜1ヶ月',   text: '新生児期です。授乳・睡眠のリズムづくりが中心の時期。1ヶ月健診の予約はお済みですか？' },
+    { maxMonths: 3,  label: '生後1〜3ヶ月',   text: '表情が豊かになってくる時期。生後2ヶ月から始まる予防接種のスケジュールを確認しましょう。' },
+    { maxMonths: 6,  label: '生後3〜6ヶ月',   text: '首すわり・寝返りの目安となる時期。よだれが増えたり、追加の予防接種が続く頃です。' },
+    { maxMonths: 9,  label: '生後6〜9ヶ月',   text: '離乳食が本格化し、お座り・はいはいが始まる目安の時期です。' },
+    { maxMonths: 12, label: '生後9〜12ヶ月',  text: 'つかまり立ち・伝い歩きの目安。1歳の誕生日に向けて健診の案内を確認しましょう。' },
+    { maxMonths: 18, label: '1歳〜1歳6ヶ月',  text: '言葉が増え始め、歩行が安定してくる時期。1歳6ヶ月健診の時期です。' },
+    { maxMonths: Infinity, label: '1歳6ヶ月以降', text: '自我が芽生え、活動範囲がぐっと広がる時期。3歳児健診などの案内も確認しておきましょう。' },
+  ];
+
+  /* ---------- clock ---------- */
+  function tickClock() {
+    const now = new Date();
+    const days = ['日','月','火','水','木','金','土'];
+    document.getElementById('dateTag').textContent =
+      `${now.getFullYear()}.${String(now.getMonth()+1).padStart(2,'0')}.${String(now.getDate()).padStart(2,'0')} (${days[now.getDay()]})`;
+    document.getElementById('timeTag').textContent =
+      `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+  }
+  tickClock();
+  setInterval(tickClock, 1000 * 30);
+
+  /* ---------- milestone box ---------- */
+  function calcAge(birthStr) {
+    const birth = new Date(birthStr + 'T00:00:00');
+    const now = new Date();
+    let months = (now.getFullYear() - birth.getFullYear()) * 12 + (now.getMonth() - birth.getMonth());
+    const anchor = new Date(birth);
+    anchor.setMonth(anchor.getMonth() + months);
+    if (anchor > now) { months -= 1; anchor.setMonth(anchor.getMonth() - 1); }
+    const days = Math.floor((now - anchor) / (1000 * 60 * 60 * 24));
+    return { months: Math.max(0, months), days: Math.max(0, days) };
+  }
+
+  function pickAdvice(months) {
+    return milestoneAdvice.find(a => months < a.maxMonths) || milestoneAdvice[milestoneAdvice.length - 1];
+  }
+
+  function renderMilestone() {
+    const { months, days } = calcAge(BABY_BIRTHDATE);
+    const advice = pickAdvice(months);
+    document.getElementById('ageText').textContent = `生後 ${months} ヶ月 ${days} 日`;
+    document.getElementById('birthdateText').textContent = `誕生日: ${BABY_BIRTHDATE}`;
+    document.getElementById('adviceLabel').textContent = advice.label;
+    document.getElementById('adviceText').textContent = advice.text;
+  }
+
+  /* ---------- family calendar (from events.js) ---------- */
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, (c) => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+    }[c]));
+  }
+
+  function formatEventDay(dateStr) {
+    const d = new Date(dateStr + 'T00:00:00');
+    const days = ['日','月','火','水','木','金','土'];
+    return `${d.getMonth() + 1}/${d.getDate()}(${days[d.getDay()]})`;
+  }
+
+  function formatEventTime(e) {
+    if (!e.startTime) return '';
+    if (e.endTime) return `${e.startTime}〜${e.endTime}`;
+    return e.startTime;
+  }
+
+  /* タスクの完了チェックはこの端末（ブラウザ）に保存されます。
+   * events.js 自体は書き換えません。events.js 側でタスクの文言を
+   * 変える／消すと、そのタスクのチェック履歴も自然に消えます。 */
+  const TASK_STATE_KEY = 'family.taskState.v1';
+  const expandedEvents = new Set();
+
+  function loadTaskState() {
+    try { return JSON.parse(localStorage.getItem(TASK_STATE_KEY)) || {}; }
+    catch (e) { return {}; }
+  }
+  function saveTaskState(state) {
+    localStorage.setItem(TASK_STATE_KEY, JSON.stringify(state));
+  }
+  function eventKey(e) {
+    return `${e.date}|${e.title}`;
+  }
+  function taskKey(e, taskText) {
+    return `${eventKey(e)}|${taskText}`;
+  }
+
+  function renderCalendar() {
+    const container = document.getElementById('calendarEvents');
+    const events = (typeof FAMILY_EVENTS !== 'undefined') ? FAMILY_EVENTS : [];
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    const sorted = events
+      .filter(e => e && e.date)
+      .slice()
+      .sort((a, b) => (a.date + (a.startTime || '')).localeCompare(b.date + (b.startTime || '')));
+    const upcoming = sorted.filter(e => new Date(e.date + 'T00:00:00') >= today);
+    const list = upcoming.length ? upcoming : sorted;
+
+    if (list.length === 0) {
+      container.innerHTML = '<p class="mockup-note">予定はまだ登録されていません。events.js に予定を追加してください。</p>';
+      return;
+    }
+
+    const taskState = loadTaskState();
+
+    container.innerHTML = list.map(e => {
+      const tasks = Array.isArray(e.tasks) ? e.tasks : [];
+      const key = eventKey(e);
+      const doneCount = tasks.filter(t => taskState[taskKey(e, t)]).length;
+      const isOpen = expandedEvents.has(key);
+
+      const place = e.place
+        ? `<span class="mockup-event-place">${escapeHtml(e.place)}</span>`
+        : '';
+      const meta = tasks.length ? `
+        <span class="mockup-event-meta">
+          <span class="mockup-event-tasks-badge">${doneCount}/${tasks.length}</span>
+          <span class="mockup-event-toggle">${isOpen ? '▾' : '▸'}</span>
+        </span>
+      ` : '';
+
+      const taskListHtml = tasks.length ? `
+        <div class="mockup-task-list ${isOpen ? 'open' : ''}">
+          ${tasks.map(t => {
+            const done = !!taskState[taskKey(e, t)];
+            return `
+              <label class="mockup-task-item ${done ? 'done' : ''}">
+                <input type="checkbox" data-task-key="${escapeHtml(taskKey(e, t))}" ${done ? 'checked' : ''}>
+                <span>${escapeHtml(t)}</span>
+              </label>
+            `;
+          }).join('')}
+        </div>
+      ` : '';
+
+      return `
+        <div class="mockup-event">
+          <div class="mockup-event-row ${tasks.length ? 'has-tasks' : ''}" data-event-key="${escapeHtml(key)}">
+            <span class="mockup-dot" style="background:${escapeHtml(e.color || '#9A5A1F')}"></span>
+            <span class="mockup-event-day">${formatEventDay(e.date)}</span>
+            <span class="mockup-event-time">${escapeHtml(formatEventTime(e))}</span>
+            <span class="mockup-event-title">${escapeHtml(e.title || '')}</span>
+            ${place}
+            ${meta}
+          </div>
+          ${taskListHtml}
+        </div>
+      `;
+    }).join('');
+  }
+
+  document.getElementById('calendarEvents').addEventListener('click', (e) => {
+    const checkbox = e.target.closest('input[type="checkbox"][data-task-key]');
+    if (checkbox) {
+      const state = loadTaskState();
+      state[checkbox.dataset.taskKey] = checkbox.checked;
+      saveTaskState(state);
+      renderCalendar();
+      return;
+    }
+    const row = e.target.closest('.mockup-event-row.has-tasks');
+    if (row) {
+      const key = row.dataset.eventKey;
+      if (expandedEvents.has(key)) expandedEvents.delete(key);
+      else expandedEvents.add(key);
+      renderCalendar();
+    }
+  });
+
+  /* ---------- month grid (2-month overview) ---------- */
+  function pad2(n) { return String(n).padStart(2, '0'); }
+  function dateKey(year, month, day) {
+    return `${year}-${pad2(month + 1)}-${pad2(day)}`;
+  }
+  function buildMonthCells(year, month) {
+    const startWeekday = new Date(year, month, 1).getDay();
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+    const cells = new Array(startWeekday).fill(null);
+    for (let d = 1; d <= daysInMonth; d++) cells.push(d);
+    return cells;
+  }
+
+  /* タップ操作(iOS等)では title 属性のホバーツールチップが出ないため、
+   * 日付マスをタップ／クリックすると同じ内容をこのパネルに表示する。 */
+  const monthDayDetails = {};
+
+  function renderMonthGrid() {
+    Object.keys(monthDayDetails).forEach(k => delete monthDayDetails[k]);
+    const wrap = document.getElementById('monthGridWrap');
+    const events = (typeof FAMILY_EVENTS !== 'undefined') ? FAMILY_EVENTS : [];
+    const unconfirmed = (typeof UNCONFIRMED_TASKS !== 'undefined') ? UNCONFIRMED_TASKS : [];
+    const eventsByDate = {};
+    events.forEach(e => {
+      if (!e || !e.date) return;
+      (eventsByDate[e.date] = eventsByDate[e.date] || []).push({ ...e, tentative: false });
+    });
+    unconfirmed.forEach(t => {
+      if (!t || !t.date) return;
+      (eventsByDate[t.date] = eventsByDate[t.date] || []).push({ ...t, tentative: true });
+    });
+
+    const today = new Date();
+    const todayKey = dateKey(today.getFullYear(), today.getMonth(), today.getDate());
+    const weekdayLabels = ['日','月','火','水','木','金','土'];
+
+    const months = [0, 1].map(offset => {
+      const d = new Date(today.getFullYear(), today.getMonth() + offset, 1);
+      return { year: d.getFullYear(), month: d.getMonth() };
+    });
+
+    wrap.innerHTML = months.map(({ year, month }) => {
+      const dayCells = buildMonthCells(year, month).map(day => {
+        if (day === null) return '<div class="month-day empty"></div>';
+        const key = dateKey(year, month, day);
+        const dayEvents = (eventsByDate[key] || []).slice()
+          .sort((a, b) => (a.startTime || '').localeCompare(b.startTime || ''));
+        const isToday = key === todayKey;
+
+        const chips = dayEvents.slice(0, 2).map(e => {
+          const c = e.color || (e.tentative ? '#5C6B80' : '#9A5A1F');
+          const style = e.tentative
+            ? `color:${c}; border-color:${c};`
+            : `background:${c};`;
+          return `<span class="month-event-chip ${e.tentative ? 'tentative' : ''}" style="${style}">${escapeHtml(e.title || '')}</span>`;
+        }).join('');
+        const more = dayEvents.length > 2
+          ? `<span class="month-event-more">+${dayEvents.length - 2}</span>`
+          : '';
+
+        const tooltip = dayEvents.map(e => {
+          const t = e.tentative ? '' : formatEventTime(e);
+          const p = e.place ? ` @ ${e.place}` : '';
+          const tag = e.tentative ? '（未確定）' : '';
+          return `${t ? t + ' ' : ''}${e.title}${p}${tag}`;
+        }).join('\n');
+
+        if (dayEvents.length) monthDayDetails[key] = dayEvents;
+
+        return `
+          <div class="month-day ${isToday ? 'today' : ''} ${dayEvents.length ? 'has-events' : ''}" data-date="${key}" ${tooltip ? `title="${escapeHtml(tooltip)}"` : ''}>
+            <span class="month-day-num">${day}</span>
+            ${chips}
+            ${more}
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <div class="month-card">
+          <div class="month-title">${year}.${pad2(month + 1)}</div>
+          <div class="month-weekdays">${weekdayLabels.map(w => `<span>${w}</span>`).join('')}</div>
+          <div class="month-days">${dayCells}</div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  document.getElementById('monthGridWrap').addEventListener('click', (e) => {
+    const cell = e.target.closest('.month-day.has-events');
+    const panel = document.getElementById('monthDayDetail');
+    if (!cell) return;
+    const key = cell.dataset.date;
+    const dayEvents = monthDayDetails[key] || [];
+    if (panel.classList.contains('open') && panel.dataset.date === key) {
+      panel.classList.remove('open');
+      return;
+    }
+    panel.dataset.date = key;
+    panel.innerHTML = dayEvents.map(ev => {
+      const time = ev.tentative ? '' : formatEventTime(ev);
+      const place = ev.place ? ` @ ${escapeHtml(ev.place)}` : '';
+      const tag = ev.tentative ? '<span class="month-detail-tag">未確定</span>' : '';
+      return `<div class="month-detail-row"><b>${escapeHtml(formatEventDay(key))}</b> ${time ? escapeHtml(time) + ' ' : ''}${escapeHtml(ev.title || '')}${place}${tag}</div>`;
+    }).join('');
+    panel.classList.add('open');
+  });
+
+  /* ---------- unconfirmed tasks (from tasks.js) ---------- */
+  const UNCONFIRMED_STATE_KEY = 'family.unconfirmedDone.v1';
+
+  function loadUnconfirmedState() {
+    try { return JSON.parse(localStorage.getItem(UNCONFIRMED_STATE_KEY)) || {}; }
+    catch (e) { return {}; }
+  }
+  function saveUnconfirmedState(state) {
+    localStorage.setItem(UNCONFIRMED_STATE_KEY, JSON.stringify(state));
+  }
+  function unconfirmedKey(t) {
+    return `${t.date || 'none'}|${t.title}`;
+  }
+
+  function renderUnconfirmedTasks() {
+    const container = document.getElementById('unconfirmedTasks');
+    const tasks = (typeof UNCONFIRMED_TASKS !== 'undefined') ? UNCONFIRMED_TASKS : [];
+
+    if (tasks.length === 0) {
+      container.innerHTML = '<p class="mockup-note">未確定タスクはありません。tasks.js に追加してください。</p>';
+      return;
+    }
+
+    const state = loadUnconfirmedState();
+    const sorted = tasks.slice().sort((a, b) => (a.date || 'zzzz').localeCompare(b.date || 'zzzz'));
+
+    container.innerHTML = sorted.map(t => {
+      const key = unconfirmedKey(t);
+      const done = !!state[key];
+      const color = t.color || '#5C6B80';
+      const dateLabel = t.date ? formatEventDay(t.date) : '未定';
+      return `
+        <div class="tentative-row ${done ? 'done' : ''}">
+          <span class="tentative-dot" style="color:${escapeHtml(color)}"></span>
+          <span class="tentative-date">${escapeHtml(dateLabel)}</span>
+          <span class="tentative-title">${escapeHtml(t.title || '')}</span>
+          <span class="tentative-note">${escapeHtml(t.note || '')}</span>
+          <label class="tentative-check">
+            <input type="checkbox" data-unconfirmed-key="${escapeHtml(key)}" ${done ? 'checked' : ''}>
+            対応済み
+          </label>
+        </div>
+      `;
+    }).join('');
+  }
+
+  document.getElementById('unconfirmedTasks').addEventListener('click', (e) => {
+    const checkbox = e.target.closest('input[type="checkbox"][data-unconfirmed-key]');
+    if (!checkbox) return;
+    const state = loadUnconfirmedState();
+    state[checkbox.dataset.unconfirmedKey] = checkbox.checked;
+    saveUnconfirmedState(state);
+    renderUnconfirmedTasks();
+  });
+
+  /* ---------- care links ---------- */
+  function initial(name) {
+    return (name || '?').trim().charAt(0).toUpperCase();
+  }
+
+  function renderCareLinks() {
+    const categories = [...new Set(CARE_LINKS.map(l => l.category || 'その他'))];
+    const container = document.getElementById('careSections');
+    container.innerHTML = '';
+
+    categories.forEach(cat => {
+      const items = CARE_LINKS.filter(l => (l.category || 'その他') === cat);
+      const section = document.createElement('div');
+      section.className = 'section';
+      section.innerHTML = `<div class="section-title">${cat}</div><div class="grid"></div>`;
+      container.appendChild(section);
+      const grid = section.querySelector('.grid');
+
+      items.forEach(link => {
+        const card = document.createElement('a');
+        card.className = 'card';
+        card.href = link.url;
+        card.target = /^https?:\/\//.test(link.url) ? '_blank' : '_self';
+        card.innerHTML = `
+          <div class="card-icon">${initial(link.name)}</div>
+          <div class="card-title">${link.name}</div>
+          <div class="card-desc">${link.desc || ''}</div>
+        `;
+        grid.appendChild(card);
+      });
+    });
+  }
+
+  renderMilestone();
+  renderCareLinks();
+  renderCalendar();
+  renderUnconfirmedTasks();
+  renderMonthGrid();
+</script>
+</body>
+</html>
