@@ -22,8 +22,7 @@ const FAMILY_EVENTS = [
     date: '2026-08-01',
     startTime: '16:45',
     endTime: '18:00',
-    title: 'ヴェルミヨンバーグ夏祭り',
-    place: 'ヴェルミヨンバーグ名古屋',
+    title: 'ヴェルミヨン夏祭り',
     tasks: ''
   },
   {
@@ -31,7 +30,6 @@ const FAMILY_EVENTS = [
     startTime: '15:00',
     endTime: '16:00',
     title: '予防接種（小児科）',
-    place: 'プライムツリー子供クリニック',
     tasks: ''
   },
   {
@@ -39,7 +37,6 @@ const FAMILY_EVENTS = [
     startTime: '8:30',
     endTime: '12:00',
     title: '3ヶ月検診',
-    place: '日進市保健センター',
     tasks: ''
   },
 ];
