@@ -543,7 +543,7 @@
     </div>
 
     <div class="section">
-      <div class="section-title">育児サポートリンク（日進市）</div>
+      <div class="section-title">育児サポートリンク</div>
       <div id="careSections"></div>
     </div>
 
@@ -555,11 +555,12 @@
 
 <script src="events.js"></script>
 <script src="tasks.js"></script>
+<script src="advice.js"></script>
 <script>
   /* =========================================================
    * カスタマイズポイント
    *  - CARE_LINKS       : サポートリンク一覧。行を増減・編集して自由に調整可能
-   *  - milestoneAdvice   : 月齢ごとの目安メッセージ。行を増減・編集して自由に調整可能
+   *  - 育児ステータスの目安メッセージ: advice.js の MILESTONE_ADVICE を編集
    *  - カレンダー欄        : events.js に書いた予定を読み込んで表示します
    * ========================================================= */
 
@@ -567,18 +568,8 @@
 
   const CARE_LINKS = [
     { name: '保育園見学に関わるページ', url: 'https://www.city.nisshin.lg.jp/department/kenko/hoiku/6/2/2/hoiku/17205.html', desc: '保育園の見学に関する情報', category: '保育園' },
-    { name: '保育園に関わるページ', url: 'https://www.city.nisshin.lg.jp/department/kenko/hoiku/6/2/2/hoiku/index.html', desc: '日進市の保育園に関する情報', category: '保育園' },
-    { name: '風邪など体調不良時の対応', url: 'https://www.city.nisshin.lg.jp/kurashi/seane/shussan/kanren/6774.html', desc: '日進市 子育て関連情報ページ', category: '体調・病気' },
-  ];
-
-  const milestoneAdvice = [
-    { maxMonths: 1,  label: '生後0〜1ヶ月',   text: '新生児期です。授乳・睡眠のリズムづくりが中心の時期。1ヶ月健診の予約はお済みですか？' },
-    { maxMonths: 3,  label: '生後1〜3ヶ月',   text: '表情が豊かになってくる時期。生後2ヶ月から始まる予防接種のスケジュールを確認しましょう。' },
-    { maxMonths: 6,  label: '生後3〜6ヶ月',   text: '首すわり・寝返りの目安となる時期。よだれが増えたり、追加の予防接種が続く頃です。' },
-    { maxMonths: 9,  label: '生後6〜9ヶ月',   text: '離乳食が本格化し、お座り・はいはいが始まる目安の時期です。' },
-    { maxMonths: 12, label: '生後9〜12ヶ月',  text: 'つかまり立ち・伝い歩きの目安。1歳の誕生日に向けて健診の案内を確認しましょう。' },
-    { maxMonths: 18, label: '1歳〜1歳6ヶ月',  text: '言葉が増え始め、歩行が安定してくる時期。1歳6ヶ月健診の時期です。' },
-    { maxMonths: Infinity, label: '1歳6ヶ月以降', text: '自我が芽生え、活動範囲がぐっと広がる時期。3歳児健診などの案内も確認しておきましょう。' },
+    { name: '保育園に関わるページ', url: 'https://www.city.nisshin.lg.jp/department/kenko/hoiku/6/2/2/hoiku/index.html', desc: '保育園に関する情報', category: '保育園' },
+    { name: '風邪など体調不良時の対応', url: 'https://www.city.nisshin.lg.jp/kurashi/seane/shussan/kanren/6774.html', desc: '子育て関連情報ページ', category: '体調・病気' },
   ];
 
   /* ---------- clock ---------- */
@@ -606,16 +597,18 @@
   }
 
   function pickAdvice(months) {
-    return milestoneAdvice.find(a => months < a.maxMonths) || milestoneAdvice[milestoneAdvice.length - 1];
+    const advice = (typeof MILESTONE_ADVICE !== 'undefined') ? MILESTONE_ADVICE : [];
+    return advice.find(a => months < a.maxMonths) || advice[advice.length - 1];
   }
 
   function renderMilestone() {
     const { months, days } = calcAge(BABY_BIRTHDATE);
     const advice = pickAdvice(months);
+    const text = advice.texts[Math.floor(Math.random() * advice.texts.length)];
     document.getElementById('ageText').textContent = `生後 ${months} ヶ月 ${days} 日`;
     document.getElementById('birthdateText').textContent = `誕生日: ${BABY_BIRTHDATE}`;
     document.getElementById('adviceLabel').textContent = advice.label;
-    document.getElementById('adviceText').textContent = advice.text;
+    document.getElementById('adviceText').textContent = text;
   }
 
   /* ---------- family calendar (from events.js) ---------- */
